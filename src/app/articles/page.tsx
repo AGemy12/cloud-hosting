@@ -1,4 +1,5 @@
-export const dynamic = "force-dynamic";
+import { Suspense } from "react";
+import { connection } from "next/server";
 
 type Article = {
   userId: number;
@@ -7,7 +8,9 @@ type Article = {
   body: string;
 };
 
-export default async function Page() {
+async function ArticlesList() {
+  await connection(); // يجعل هذا الجزء ديناميكيًا في وقت الطلب بدون dynamic config
+
   let articles: Article[] = [];
   let errorMessage: string | null = null;
 
@@ -43,5 +46,13 @@ export default async function Page() {
         </div>
       ))}
     </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense fallback={<div className="p-6">جاري تحميل المقالات...</div>}>
+      <ArticlesList />
+    </Suspense>
   );
 }
